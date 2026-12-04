@@ -10,7 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..400&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/fl-1-door.webp">
 <link rel="stylesheet" href="scrollcraft.css">
+<link rel="stylesheet" href="flight.css">
 <style>
   :root {
     --sc-canvas:     #0f1a15;
@@ -52,18 +54,31 @@
   .label dt { color: var(--sc-ink-soft); }
   .label dd { margin: 0; }
 
-  /* 1 · the table */
-  .photo { position: absolute; inset: 0 0 0 36%; overflow: hidden; }
-  .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 60%; display: block;
-               transform: scale(calc(1.02 + var(--sc-p, 0) * 0.12)); transform-origin: 45% 75%; will-change: transform; }
-  .photo::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-                  background: linear-gradient(90deg, var(--sc-canvas) 0%, transparent 22%), linear-gradient(0deg, rgba(10, 18, 14, 0.35), transparent 40%); }
-  @media (prefers-reduced-motion: reduce) { .photo img { transform: none; } }
+  /* 1 · arrival: walk in off the street, past the bar, to your table, and the card */
   .hero-label { position: absolute; left: var(--sc-gutter); bottom: clamp(2.5rem, 8vh, 5rem); z-index: var(--sc-z-copy); width: min(26rem, calc(100% - 2 * var(--sc-gutter)));
-                padding: var(--sc-6); background: color-mix(in srgb, var(--sc-canvas) 78%, transparent); border: 1px solid var(--sc-hairline); border-radius: var(--sc-r-md); box-shadow: var(--sc-e2); }
+                padding: var(--sc-6); background: color-mix(in srgb, var(--sc-canvas) 78%, transparent); border: 1px solid var(--sc-hairline); border-radius: var(--sc-r-md); box-shadow: var(--sc-e2);
+                backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   .hero-label h1 { font-size: var(--sc-t-3xl); }
-  .hero-label h1 em { font-style: italic; }
+  .hero-label h1 em, .hero-label h2 em { font-style: italic; }
   .hero-label .btn { margin-top: var(--sc-5); justify-self: start; }
+  .flight .fl-path { top: var(--sc-5); right: var(--sc-gutter); transform: none; display: flex; gap: var(--sc-4); }
+  .flight .fl-path a { flex-direction: row-reverse; }
+  /* the card: printed paper on the table */
+  .menu-card { position: absolute; right: clamp(1.5rem, 6vw, 6rem); top: 50%; translate: 0 -46%; z-index: var(--sc-z-copy); width: min(25rem, calc(100% - 3rem));
+               padding: var(--sc-7) var(--sc-6) var(--sc-6); background: #efe8da; color: #221d15; border-radius: 3px;
+               box-shadow: 0 2px 0 rgba(255, 255, 255, 0.4) inset, 0 40px 70px -20px rgba(0, 0, 0, 0.7), 0 10px 24px rgba(0, 0, 0, 0.35); rotate: -1.2deg; }
+  .menu-card header { text-align: center; border-bottom: 1px solid rgba(34, 29, 21, 0.25); padding-bottom: var(--sc-4); margin-bottom: var(--sc-4); }
+  .menu-card h2 { font: italic 330 var(--sc-t-2xl)/1 var(--sc-font-display); margin: 0; letter-spacing: -0.01em; }
+  .menu-card header p { font-size: var(--sc-t-xs); color: #6b604f; margin-top: var(--sc-2); }
+  .menu-card ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: c; }
+  .menu-card li a { display: grid; grid-template-columns: 1.6rem auto 1fr; align-items: baseline; gap: 0 var(--sc-2); padding: 0.45rem 0.4rem; border-radius: 2px;
+                 color: inherit; text-decoration: none; transition: background-color 160ms var(--sc-ease-out); }
+  .menu-card li a::before { counter-increment: c; content: counter(c, upper-roman); font: 400 var(--sc-t-xs)/1 var(--sc-font-text); color: #8a7c63; }
+  .menu-card li a b { font: 400 var(--sc-t-lg)/1.2 var(--sc-font-display); }
+  .menu-card li a i { border-bottom: 1px dotted rgba(34, 29, 21, 0.35); transform: translateY(-0.3em); }
+  .menu-card li a small { grid-column: 2 / -1; font-size: var(--sc-t-xs); color: #6b604f; }
+  .menu-card li a:hover, .menu-card li a:focus-visible { background: rgba(227, 162, 74, 0.22); outline: none; }
+  .menu-card footer { margin-top: var(--sc-5); display: flex; gap: var(--sc-3); align-items: center; justify-content: space-between; font-size: var(--sc-t-xs); color: #6b604f; }
 
   /* 2 · the courses: the spine of the page */
   .rail { display: flex; gap: clamp(2rem, 4vw, 4.5rem); align-items: center; height: 100%; padding: 0 var(--sc-gutter); width: max-content; }
@@ -139,8 +154,9 @@
     .index li a { grid-template-columns: 1fr; white-space: nowrap; }
     .index li a::before { display: none; }
     .index .reserve-link { display: none; }
-    .photo { inset: 0 0 42% 0; }
-    .photo::after { background: linear-gradient(0deg, var(--sc-canvas) 0%, transparent 30%); }
+    .flight .fl-path { display: none; }
+    .menu-card { right: 50%; translate: 50% -50%; padding: var(--sc-5); }
+    .menu-card li a { padding: 0.3rem; }
     .hero-label { bottom: 1.5rem; padding: var(--sc-5); }
     .hero-label h1 { font-size: var(--sc-t-2xl); }
     .room { grid-template-columns: 1fr; }
@@ -155,7 +171,7 @@
 <nav class="index" aria-label="The collection">
   <a class="wordmark" href="#table">Vesper<small>A dinner room</small></a>
   <ol>
-    <li><a href="#table" data-k="table">The table</a></li>
+    <li><a href="#table" data-k="table">Come in</a></li>
     <li><a href="#oyster" data-k="oyster">Oyster</a></li>
     <li><a href="#sardine" data-k="sardine">Sardine</a></li>
     <li><a href="#tagliatelle" data-k="tagliatelle">Tagliatelle</a></li>
@@ -170,18 +186,55 @@
 
 <main>
 
-  <!-- 1 · object one: the table, already labelled -->
-  <section id="table" data-sc-act="pin" data-sc-span="1.7" data-sc-drift="#0f1a15">
-    <div data-sc-stage>
-      <div class="photo"><img src="assets/hero.webp" width="1920" height="1280" alt="A worn oak table laid with two bowls, white wine and a jar of wild flowers"></div>
-      <div class="hero-label label" data-sc-cue="0 1 0 0">
-        <h1><em>Vesper</em>, the table</h1>
+  <!-- 1 · arrival: in through the door, along the bar, across the room, down to your table, and the card -->
+  <section id="table" data-sc-act="pin" data-sc-span="8" data-sc-drift="#0f1a15">
+    <div data-sc-stage class="flight" data-flight>
+      <div class="fl-frame" data-focal="50 45" data-to="60 72 30"><img src="assets/fl-1-door.webp" width="2400" height="1630" alt="Enamel pendant lamps glowing in a dark dining room" fetchpriority="high"></div>
+      <div class="fl-frame" data-focal="55 50" data-to="78 52 16"><img src="assets/fl-2-bar.webp" width="2800" height="1866" alt="A long bar lit gold, shelves of bottles and an arched door at the far end" decoding="async"></div>
+      <div class="fl-frame" data-focal="50 60" data-to="50 70 30"><img src="assets/room.webp" width="1800" height="1138" alt="A dim, old dining room lit by one lamp and a small window, tables laid" decoding="async"></div>
+      <div class="fl-frame" data-focal="60 60" data-to="80 80 30"><img src="assets/fl-4-glasses.webp" width="2400" height="1600" alt="Wine glasses and a folded napkin on a polished table, the dining room behind" decoding="async"></div>
+      <div class="fl-frame" data-focal="40 60"><img src="assets/hero.webp" width="1920" height="1280" alt="A worn oak table laid with two bowls, white wine and a jar of wild flowers" decoding="async"></div>
+      <div class="fl-shade" aria-hidden="true"></div>
+
+      <ol class="fl-path" aria-label="Walk-through">
+        <li><a href="#table"><span>Door</span></a></li>
+        <li><a href="#table"><span>Bar</span></a></li>
+        <li><a href="#table"><span>Room</span></a></li>
+        <li><a href="#table"><span>Table</span></a></li>
+        <li><a href="#table"><span>The card</span></a></li>
+      </ol>
+
+      <div class="fl-cap label hero-label" data-sc-cue="0 0.11 0 0.35">
+        <h1><em>Vesper</em>, come in</h1>
         <dl>
-          <dt>Made of</dt><dd>Oak, linen, wild flowers</dd>
-          <dt>Method</dt><dd>Laid by hand before every sitting</dd>
+          <dt>What</dt><dd>Six courses by candlelight</dd>
           <dt>When</dt><dd>Thursday to Sunday, from 18:00</dd>
+          <dt>How</dt><dd>Keep scrolling and we'll walk you to your table</dd>
         </dl>
-        <a class="btn" href="#reserve">Reserve a table</a>
+      </div>
+      <div class="fl-cap label hero-label" data-sc-cue="0.196 0.310">
+        <h2>The bar</h2>
+        <dl><dt>Made of</dt><dd>Oak, brass, a wall of old bottles</dd><dt>Method</dt><dd>An aperitif while your table is laid</dd><dt>When</dt><dd>From 17:30</dd></dl>
+      </div>
+      <div class="fl-cap label hero-label" data-sc-cue="0.396 0.510">
+        <h2>The room</h2>
+        <dl><dt>Made of</dt><dd>Oak, plaster, candlelight</dd><dt>Method</dt><dd>Twenty-eight seats by tall windows</dd><dt>When</dt><dd>Doors at 18:00, last sitting 21:00</dd></dl>
+      </div>
+      <div class="fl-cap label hero-label" data-sc-cue="0.596 0.710">
+        <h2>Your table</h2>
+        <dl><dt>Made of</dt><dd>Linen, crystal, one candle</dd><dt>Method</dt><dd>Laid by hand before every sitting</dd><dt>When</dt><dd>Held for you all evening</dd></dl>
+      </div>
+      <div class="menu-card" data-sc-cue="0.816 1 0.2 0">
+        <header><h2>Tonight's card</h2><p>December · six courses · one sitting</p></header>
+        <ol>
+          <li><a href="#oyster" data-k="oyster"><b>Oyster</b><i></i><small>Rock oyster, shallot, red wine vinegar</small></a></li>
+          <li><a href="#sardine" data-k="sardine"><b>Sardine</b><i></i><small>Watercress, lemon, mustard</small></a></li>
+          <li><a href="#tagliatelle" data-k="tagliatelle"><b>Tagliatelle</b><i></i><small>Wild mushroom, sage, butter</small></a></li>
+          <li><a href="#beef" data-k="beef"><b>Beef, over embers</b><i></i><small>Aged sirloin, rosemary, cured yolk</small></a></li>
+          <li><a href="#panna" data-k="panna"><b>Panna cotta</b><i></i><small>Raspberry, brown butter crumb</small></a></li>
+          <li><a href="#wine" data-k="wine"><b>Wine</b><i></i><small>Six small glasses, one per course</small></a></li>
+        </ol>
+        <footer><span>Pick a course to see the plate</span><a class="btn" href="#reserve">Reserve</a></footer>
       </div>
     </div>
   </section>
@@ -282,6 +335,7 @@
 
 <script src="scrollcraft.js"></script>
 <script>ScrollCraft.mount(document.body);</script>
+<script src="flight.js"></script>
 <script src="vesper.js"></script>
 </body>
 </html>

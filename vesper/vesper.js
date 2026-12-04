@@ -54,7 +54,7 @@ function railScrollFor(el) {
   const k = clamp01((el.offsetLeft - innerWidth * 0.12) / Math.max(1, over));
   return courses.getBoundingClientRect().top + scrollY + travel * k;
 }
-links.forEach((a) => {
+[...links, ...document.querySelectorAll('.menu-card a[data-k]')].forEach((a) => {
   const el = document.getElementById(a.dataset.k);
   if (el && el.closest('.rail')) a.addEventListener('click', (e) => {
     e.preventDefault();

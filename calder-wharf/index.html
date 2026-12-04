@@ -10,8 +10,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="assets/hero.webp">
+<link rel="preload" as="image" href="assets/fl-1-skyline.webp">
 <link rel="stylesheet" href="scrollcraft.css">
+<link rel="stylesheet" href="flight.css">
 <style>
   :root {
     --sc-canvas:     #0e1622;
@@ -37,19 +38,9 @@
   .btn:hover { background: #b6e2d8; }
   .btn:active { transform: scale(0.97); }
 
-  /* 1 · hero: one photograph split at the waterline into two planes */
-  .hero { overflow: hidden; background: #0b1420; }
-  .plane { position: absolute; inset: 0; background: url("assets/hero.webp") center 56% / cover no-repeat; will-change: transform; transform-origin: 50% var(--hz, 56%); }
-  .plane--sky   { clip-path: inset(0 0 calc(100% - var(--hz, 56%)) 0); transform: scale(calc(1 + var(--sc-p, 0) * 0.07)); }
-  .plane--water { clip-path: inset(calc(var(--hz, 56%) - 1px) 0 0 0); transform: scale(calc(1 + var(--sc-p, 0) * 0.32)); }
-  .hero-shade { position: absolute; inset: 0; pointer-events: none; z-index: 1;
-                background: linear-gradient(0deg, rgba(6, 11, 19, 0.82) 0%, rgba(6, 11, 19, 0.55) 26%, transparent 44%),
-                            linear-gradient(90deg, rgba(6, 11, 19, 0.5) 0%, transparent 55%); }
-  .hero-copy { position: absolute; left: var(--sc-gutter); bottom: clamp(2.5rem, 8vh, 5rem); max-width: 40rem; z-index: var(--sc-z-copy); }
-  .hero-copy .sc-body { margin-top: var(--sc-4); max-width: 30rem; }
-  .hero-copy .btn { margin-top: var(--sc-6); }
-  .hero-two { position: absolute; left: var(--sc-gutter); bottom: clamp(2.5rem, 8vh, 5rem); max-width: 30rem; z-index: var(--sc-z-copy); }
-  @media (prefers-reduced-motion: reduce) { .plane--sky, .plane--water { transform: none; } }
+  /* 1 · arrival: the drone flight from the river into a home */
+  .fl-cap .hero-h1 { max-width: 40rem; }
+  .fl-cap .sc-display--md { font-size: var(--sc-t-3xl); }
 
   /* 2 · place */
   .place { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sc-9); align-items: end; }
@@ -79,16 +70,26 @@
   .peak { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding: 0 var(--sc-gutter); background: var(--sc-canvas); }
   .peak-copy { max-width: 26rem; }
   .peak-copy .sc-body { margin-top: var(--sc-4); }
-  .facade { position: relative; height: min(92vh, 62rem); aspect-ratio: 600 / 1034; border-radius: var(--sc-r-md); overflow: hidden; box-shadow: var(--sc-e3);
+  .facade { position: relative; height: min(92vh, 62rem); aspect-ratio: 1370 / 1920; border-radius: var(--sc-r-md); box-shadow: var(--sc-e3); cursor: pointer;
             transform: scale(calc(0.94 + 0.06 * clamp(0, var(--sc-p, 0) * 4, 1))); }
-  .facade img { width: 100%; height: 100%; display: block; filter: saturate(0.92) contrast(1.04); }
-  .facade svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .facade polygon { fill: var(--sc-accent); fill-opacity: 0; stroke: var(--sc-accent); stroke-opacity: 0; stroke-width: 1.4; cursor: pointer;
-                    transition: fill-opacity 160ms var(--sc-ease-out), stroke-opacity 160ms var(--sc-ease-out); }
-  .facade polygon.is-hover { fill-opacity: 0.28; stroke-opacity: 0.9; }
-  .facade polygon.is-on { fill-opacity: 0.5; stroke-opacity: 1; }
-  .facade .tag { position: absolute; right: var(--sc-3); padding: 0.45rem 0.7rem; border-radius: var(--sc-r-sm); background: var(--sc-accent); color: var(--sc-accent-ink);
-                 font: 600 var(--sc-t-xs)/1 var(--sc-font-text); transform: translateY(-50%); transition: top 220ms var(--sc-ease-out); pointer-events: none; }
+  .facade > img { width: 100%; height: 100%; display: block; border-radius: inherit; filter: brightness(0.62) saturate(0.8); transition: filter 400ms var(--sc-ease-out); }
+  .facade:hover > img { filter: brightness(0.55) saturate(0.75); }
+  .facade svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; }
+  .facade polygon { fill: transparent; cursor: pointer; }
+  /* the chosen floor slides out of the building toward you */
+  .slab { position: absolute; inset: 0; pointer-events: none; z-index: 2; transform-origin: var(--ox, 50%) var(--oy, 50%);
+          filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 0.5px var(--sc-accent)); }
+  .slab__in { position: absolute; inset: 0; background: url("assets/tower-99.webp") 0 0 / 100% 100%; clip-path: var(--clip, inset(50%)); filter: brightness(1.18) saturate(1.1); }
+  /* the underside of the drawer: a dark lip just below the lit floor, so it reads as pulled out */
+  .slab__lip { position: absolute; inset: 0; clip-path: var(--clip, inset(50%)); background: #04070b; transform: translateY(1.1%); opacity: 0.85; }
+  .slab--hover .slab__lip { display: none; }
+  .slab__in::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, color-mix(in srgb, var(--sc-accent) 30%, transparent), color-mix(in srgb, var(--sc-accent) 12%, transparent)); }
+  .slab--hover { opacity: 0; transition: opacity 160ms var(--sc-ease-out), transform 260ms var(--sc-ease-out); }
+  .slab--hover .slab__in { filter: brightness(1.05); }
+  .slab--hover .slab__in::after { background: color-mix(in srgb, var(--sc-accent) 16%, transparent); }
+  .slab--hover.is-on { opacity: 1; transform: translateX(-1.2%) scale(1.025); }
+  .facade .tag { position: absolute; right: var(--sc-3); box-shadow: var(--sc-e2); padding: 0.5rem 0.75rem; border-radius: var(--sc-r-sm); background: var(--sc-accent); color: var(--sc-accent-ink); z-index: 4;
+                 font: 600 var(--sc-t-xs)/1 var(--sc-font-text); white-space: nowrap; transform: translateY(-50%); transition: top 320ms var(--sc-ease-out); pointer-events: none; }
   .side { display: grid; gap: var(--sc-5); justify-items: start; }
   .floors { display: grid; grid-template-columns: repeat(7, auto); gap: 4px; }
   .floors button { font: 500 var(--sc-t-xs)/1 var(--sc-font-text); font-variant-numeric: tabular-nums; min-width: 2.5rem; height: 2rem; padding: 0 var(--sc-2); border-radius: var(--sc-r-sm);
@@ -132,10 +133,7 @@
   .foot a { color: var(--sc-ink-soft); }
 
   @media (max-width: 860px) {
-    .hero .plane { background-position: 38% 56%; }
-    .hero-shade { background: linear-gradient(0deg, rgba(6, 11, 19, 0.9) 0%, rgba(6, 11, 19, 0.75) 34%, transparent 52%); }
-    .hero-copy .hero-h1 { font-size: var(--sc-t-2xl); }
-    .hero-copy, .hero-two { bottom: 2rem; right: var(--sc-gutter); }
+    .fl-cap .hero-h1, .fl-cap .sc-display--md { font-size: var(--sc-t-2xl); }
     .place, .made { grid-template-columns: 1fr; gap: var(--sc-7); }
     .peak { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: var(--sc-3); padding: 4.6rem var(--sc-gutter) var(--sc-4); align-items: start; justify-items: center; }
     .peak-copy { justify-self: start; }
@@ -168,19 +166,62 @@
 
 <main id="top">
 
-  <!-- 1 · ARRIVAL: the waterfront at blue hour, two planes split at the waterline -->
-  <section id="arrive" data-sc-act="pin" data-sc-span="2.2">
-    <div data-sc-stage class="hero">
-      <div class="plane plane--sky" role="img" aria-label="The Jersey City skyline at blue hour across the Hudson"></div>
-      <div class="plane plane--water" aria-hidden="true"></div>
-      <div class="hero-shade" aria-hidden="true"></div>
-      <div class="hero-copy" data-sc-cue="0 0.5 0">
+  <!-- 1 · ARRIVAL: a drone flight. Across the river, into the tower, through a window, room by room -->
+  <section id="arrive" data-sc-act="pin" data-sc-span="10.5">
+    <div data-sc-stage class="flight" data-flight>
+      <div class="fl-frame" data-focal="44 52" data-to="43.7 49 9"><img src="assets/fl-1-skyline.webp" width="3200" height="2006" alt="The Jersey City skyline at blue hour across the Hudson, old pier posts in the water" fetchpriority="high"></div>
+      <div class="fl-frame" data-focal="42 40" data-to="42.5 55 7"><img src="assets/fl-2-tower.webp" width="3200" height="1440" alt="A tall blue glass residential tower against a clear sky" decoding="async"></div>
+      <div class="fl-frame" data-focal="50 55" data-to="50 54 34"><img src="assets/fl-3-living.webp" width="2400" height="1602" alt="A living room with a tan sofa, a low table and tall balcony doors" decoding="async"></div>
+      <div class="fl-frame" data-focal="40 55" data-to="26 57 34"><img src="assets/fl-4-dining.webp" width="2400" height="1602" alt="An open-plan grey kitchen with a dining table by tall windows" decoding="async"></div>
+      <div class="fl-frame" data-focal="50 55" data-to="88 56 30"><img src="assets/fl-5-kitchen.webp" width="2400" height="1594" alt="A white kitchen with black pendant lamps, an island and two stools" decoding="async"></div>
+      <div class="fl-frame" data-focal="40 45" data-to="22 40 22"><img src="assets/fl-6-bedroom.webp" width="2400" height="1600" alt="A bright bedroom with a gilded bed, a floor lamp and a curtained window" decoding="async"></div>
+      <div class="fl-frame" data-focal="50 62"><img src="assets/fl-7-view.webp" width="2400" height="1798" alt="Lower Manhattan across the river under a pink dawn sky" decoding="async"></div>
+      <div class="fl-shade" aria-hidden="true"></div>
+
+      <ol class="fl-path" aria-label="Walk-through">
+        <li><a href="#arrive"><span>The river</span></a></li>
+        <li><a href="#arrive"><span>The tower</span></a></li>
+        <li><a href="#arrive"><span>Living room</span></a></li>
+        <li><a href="#arrive"><span>Dining</span></a></li>
+        <li><a href="#arrive"><span>Kitchen</span></a></li>
+        <li><a href="#arrive"><span>Bedroom</span></a></li>
+        <li><a href="#arrive"><span>The view</span></a></li>
+      </ol>
+
+      <div class="fl-cap" data-sc-cue="0 0.075 0 0.35">
         <h1 class="sc-display sc-display--lg hero-h1" data-sc-kinetic="lines">Thirty floors above the Hudson.</h1>
-        <p class="sc-body">A new tower on the Jersey City waterfront. Manhattan on one side, open water on the other.</p>
-        <a class="btn" href="#viewing">Book a viewing</a>
+        <p class="sc-body">A new tower on the Jersey City waterfront. Keep scrolling and we'll fly you in.</p>
       </div>
-      <div class="hero-two" data-sc-cue="0.5 1">
-        <p class="sc-lede">The old piers are still there. You'll watch the ferries pass them every morning.</p>
+      <div class="fl-cap" data-sc-cue="0.139 0.221">
+        <span class="fl-kicker">Calder Wharf</span>
+        <h2 class="sc-display sc-display--md">Glass, stone and thirty floors.</h2>
+        <p class="sc-body">Your home is about two-thirds of the way up. Let's go in through the window.</p>
+      </div>
+      <div class="fl-cap" data-sc-cue="0.282 0.364">
+        <span class="fl-kicker">Floor 24 · Living room</span>
+        <h2 class="sc-display sc-display--md">Room to sit back.</h2>
+        <dl><dt>Size</dt><dd>31 m²</dd><dt>Light</dt><dd>West, off the river</dd><dt>Ceiling</dt><dd>10 ft</dd></dl>
+      </div>
+      <div class="fl-cap" data-sc-cue="0.425 0.507">
+        <span class="fl-kicker">Floor 24 · Dining</span>
+        <h2 class="sc-display sc-display--md">One open room for eating.</h2>
+        <dl><dt>Table</dt><dd>Seats six by the window</dd><dt>Doors</dt><dd>Out to a deep balcony</dd></dl>
+      </div>
+      <div class="fl-cap" data-sc-cue="0.567 0.650">
+        <span class="fl-kicker">Floor 24 · Kitchen</span>
+        <h2 class="sc-display sc-display--md">A kitchen you cook in.</h2>
+        <dl><dt>Worktops</dt><dd>Stone, with a breakfast bar</dd><dt>Storage</dt><dd>Full height, soft close</dd></dl>
+      </div>
+      <div class="fl-cap" data-sc-cue="0.710 0.793">
+        <span class="fl-kicker">Floor 24 · Bedroom</span>
+        <h2 class="sc-display sc-display--md">Quiet, and facing east.</h2>
+        <dl><dt>Size</dt><dd>16 m², walk-in wardrobe</dd><dt>Glazing</dt><dd>Triple-glazed, blackout blinds</dd></dl>
+      </div>
+      <div class="fl-cap" data-sc-cue="0.853 1 0.25 0">
+        <span class="fl-kicker">Floor 24 · 7:10 am</span>
+        <h2 class="sc-display sc-display--md">This is what you wake up to.</h2>
+        <p class="sc-body">Every floor sees it differently. Pick yours below.</p>
+        <a class="btn" href="#floors">Pick your floor</a>
       </div>
     </div>
   </section>
@@ -235,11 +276,13 @@
     <div data-sc-stage class="peak">
       <div class="peak-copy" data-sc-cue="0 1 0 0">
         <h2 class="sc-display sc-display--md">Pick your floor. See your view.</h2>
-        <p class="sc-body">Point at the building to light up a floor. Click it, or use the numbers, and the view from that height comes up beside it.</p>
+        <p class="sc-body">Point at the building and each floor slides out to meet you. Click one, or use the numbers, and the view from that height comes up beside it.</p>
       </div>
       <div class="facade">
-        <img src="assets/tower.webp" width="1200" height="2068" alt="A pale stone and glass tower against a clear blue sky" loading="lazy">
-        <svg viewBox="0 300 600 1034" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <img src="assets/tower-99.webp" width="1370" height="1920" alt="The upper floors of a blue glass tower with a stepped crown against a clear sky" loading="lazy">
+        <div class="slab slab--hover" aria-hidden="true"><div class="slab__in"></div></div>
+        <div class="slab slab--on" aria-hidden="true"><div class="slab__lip"></div><div class="slab__in"></div></div>
+        <svg viewBox="0 0 1370 1920" preserveAspectRatio="none" aria-hidden="true"></svg>
         <span class="tag" id="tag">Floor 24</span>
       </div>
       <div class="side">
@@ -307,6 +350,7 @@
 
 <script src="scrollcraft.js"></script>
 <script>ScrollCraft.mount(document.body);</script>
+<script src="flight.js"></script>
 <script src="calder.js"></script>
 </body>
 </html>

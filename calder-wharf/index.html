@@ -3,32 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Calder Wharf · Thirty-eight homes above the water</title>
-<meta name="description" content="Calder Wharf is a concept residential tower on the harbour. Pull the building apart, pick your floor, book a viewing.">
-<meta name="theme-color" content="#11161b">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%2311161b'/><rect x='12' y='6' width='8' height='20' fill='%239fd3c7'/></svg>">
+<title>Calder Wharf · Homes above the Hudson, Jersey City</title>
+<meta name="description" content="Calder Wharf is a concept residential tower on the Jersey City waterfront. Pick your floor, see your view, book a viewing.">
+<meta name="theme-color" content="#0e1622">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230e1622'/><rect x='12' y='6' width='8' height='20' fill='%239fd3c7'/></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/hero.webp">
 <link rel="stylesheet" href="scrollcraft.css">
 <style>
   :root {
-    --sc-canvas:     #11161b;
-    --sc-surface:    #1a2128;
-    --sc-ink:        #eef2f4;
-    --sc-ink-soft:   #a4b0b8;
+    --sc-canvas:     #0e1622;
+    --sc-surface:    #172232;
+    --sc-ink:        #eef2f6;
+    --sc-ink-soft:   #a6b3c2;
     --sc-accent:     #9fd3c7;
-    --sc-accent-ink: #0d1513;
+    --sc-accent-ink: #0b1513;
     --sc-font-display: "Outfit", system-ui, sans-serif;
     --sc-font-text:    "Geist", system-ui, sans-serif;
-    /* the sun dial writes these; photos and grounds read them */
-    --cw-photo: none;
-    --cw-ground-2: #151b21;
   }
-  html, body { background: var(--sc-canvas); color: var(--sc-ink); transition: background-color 400ms var(--sc-ease-out); }
+  html, body { background: var(--sc-canvas); color: var(--sc-ink); }
   .sc-display { font-weight: 300; letter-spacing: -0.03em; }
 
-  /* chrome */
   .bar { position: fixed; inset: 0 0 auto 0; z-index: var(--sc-z-chrome); display: flex; align-items: center; justify-content: space-between;
          padding: var(--sc-4) var(--sc-gutter); pointer-events: none; }
   .bar > * { pointer-events: auto; }
@@ -39,124 +36,123 @@
          transition: transform 140ms var(--sc-ease-out), background-color 160ms var(--sc-ease-out); white-space: nowrap; }
   .btn:hover { background: #b6e2d8; }
   .btn:active { transform: scale(0.97); }
-  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  /* the sun dial: one control, regrades the page */
-  .dial { position: fixed; left: var(--sc-gutter); bottom: var(--sc-4); z-index: var(--sc-z-chrome); display: flex; align-items: center; gap: var(--sc-3);
-          padding: 0.6rem 0.9rem; border-radius: var(--sc-r-md); background: color-mix(in srgb, var(--sc-surface) 86%, transparent);
-          border: 1px solid var(--sc-hairline); box-shadow: var(--sc-e2); backdrop-filter: blur(8px); }
-  .dial label { font: 500 var(--sc-t-xs)/1 var(--sc-font-text); color: var(--sc-ink-soft); }
-  .dial output { font: 500 var(--sc-t-sm)/1 var(--sc-font-text); font-variant-numeric: tabular-nums; min-width: 6.6em; color: var(--sc-ink); }
-  .dial input { width: clamp(7rem, 14vw, 11rem); accent-color: var(--sc-accent); }
-
-  /* 3D stages */
-  .gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-  .gl-ok .poster { display: none; }
-
-  /* act 1 */
-  .hero-copy { position: absolute; left: var(--sc-gutter); bottom: clamp(5.5rem, 14vh, 9rem); max-width: 40rem; z-index: var(--sc-z-copy); }
-  .hero-copy .sc-body { margin-top: var(--sc-4); color: var(--sc-ink); max-width: 30rem; }
+  /* 1 · hero: one photograph split at the waterline into two planes */
+  .hero { overflow: hidden; background: #0b1420; }
+  .plane { position: absolute; inset: 0; background: url("assets/hero.webp") center 56% / cover no-repeat; will-change: transform; transform-origin: 50% var(--hz, 56%); }
+  .plane--sky   { clip-path: inset(0 0 calc(100% - var(--hz, 56%)) 0); transform: scale(calc(1 + var(--sc-p, 0) * 0.07)); }
+  .plane--water { clip-path: inset(calc(var(--hz, 56%) - 1px) 0 0 0); transform: scale(calc(1 + var(--sc-p, 0) * 0.32)); }
+  .hero-shade { position: absolute; inset: 0; pointer-events: none; z-index: 1;
+                background: linear-gradient(0deg, rgba(6, 11, 19, 0.82) 0%, rgba(6, 11, 19, 0.55) 26%, transparent 44%),
+                            linear-gradient(90deg, rgba(6, 11, 19, 0.5) 0%, transparent 55%); }
+  .hero-copy { position: absolute; left: var(--sc-gutter); bottom: clamp(2.5rem, 8vh, 5rem); max-width: 40rem; z-index: var(--sc-z-copy); }
+  .hero-copy .sc-body { margin-top: var(--sc-4); max-width: 30rem; }
   .hero-copy .btn { margin-top: var(--sc-6); }
-  .hero-shade { position: absolute; inset: 0; z-index: 1; background: radial-gradient(110% 90% at 0% 100%, color-mix(in srgb, var(--sc-canvas) 90%, transparent) 0%, transparent 58%); pointer-events: none; }
-  .hero-two { position: absolute; left: var(--sc-gutter); bottom: clamp(5.5rem, 14vh, 9rem); max-width: 26rem; z-index: var(--sc-z-copy); }
+  .hero-two { position: absolute; left: var(--sc-gutter); bottom: clamp(2.5rem, 8vh, 5rem); max-width: 30rem; z-index: var(--sc-z-copy); }
+  @media (prefers-reduced-motion: reduce) { .plane--sky, .plane--water { transform: none; } }
 
-  /* act 2 */
+  /* 2 · place */
   .place { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--sc-9); align-items: end; }
   .place figure { margin: 0; }
-  .place img { width: 100%; height: auto; border-radius: var(--sc-r-md); filter: var(--cw-photo); box-shadow: var(--sc-e3); }
-  .place figcaption { margin-top: var(--sc-3); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+  .place img { width: 100%; height: auto; border-radius: var(--sc-r-md); box-shadow: var(--sc-e3); }
+  figcaption { margin-top: var(--sc-3); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
   .place .sc-body + .sc-body { margin-top: var(--sc-4); }
   .facts { margin-top: var(--sc-7); display: grid; grid-template-columns: auto 1fr; gap: var(--sc-2) var(--sc-6); font-size: var(--sc-t-sm); }
   .facts dt { color: var(--sc-ink-soft); }
-  .facts dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .facts dd { margin: 0; }
 
-  /* act 3 rail */
+  /* 3 · homes rail */
   .rail { display: flex; gap: clamp(1.5rem, 3vw, 3rem); align-items: center; height: 100%; padding: 0 var(--sc-gutter); width: max-content; }
   .rail__lead { width: clamp(17rem, 28vw, 25rem); flex: none; }
   .rail__lead .sc-body { margin-top: var(--sc-4); }
   .home { flex: none; width: clamp(19rem, 34vw, 32rem); }
   .home__img { border-radius: var(--sc-r-md); overflow: hidden; box-shadow: var(--sc-e3); aspect-ratio: 4 / 3; }
-  .home__img img { width: 100%; height: 100%; object-fit: cover; display: block; filter: var(--cw-photo); }
+  .home__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .home h3 { font: 400 var(--sc-t-xl)/1.1 var(--sc-font-display); margin-top: var(--sc-4); letter-spacing: -0.02em; }
   .home p { color: var(--sc-ink-soft); font-size: var(--sc-t-sm); margin-top: var(--sc-2); max-width: 30rem; }
   .rail__note { width: clamp(15rem, 22vw, 20rem); flex: none; color: var(--sc-ink-soft); }
   @media (prefers-reduced-motion: no-preference) {
-    .home { opacity: calc(0.55 + 0.45 * clamp(0, (var(--sc-p, 0) * 5 - var(--i)) , 1)); }
+    .home { opacity: calc(0.55 + 0.45 * clamp(0, (var(--sc-p, 0) * 5 - var(--i)), 1)); }
   }
 
-  /* act 4: peak */
-  .peak-scrim { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: radial-gradient(80% 70% at 0% 0%, color-mix(in srgb, var(--sc-canvas) 88%, transparent) 0%, transparent 60%); }
-  .peak-copy { position: absolute; left: var(--sc-gutter); top: 13vh; z-index: var(--sc-z-copy); max-width: 30rem; }
+  /* 4 · peak: the real facade, floor by floor */
+  .peak { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 4vw, 4rem); padding: 0 var(--sc-gutter); background: var(--sc-canvas); }
+  .peak-copy { max-width: 26rem; }
   .peak-copy .sc-body { margin-top: var(--sc-4); }
-  .floors { position: absolute; right: var(--sc-gutter); top: 50%; transform: translateY(-50%); z-index: var(--sc-z-copy);
-            display: flex; flex-direction: column; gap: 3px; }
-  .floors button { font: 500 11px/1 var(--sc-font-text); font-variant-numeric: tabular-nums; width: 2.8rem; height: 1.5rem; padding: 0 var(--sc-2); border-radius: var(--sc-r-sm);
-                   background: color-mix(in srgb, var(--sc-surface) 80%, transparent); color: var(--sc-ink-soft); border: 1px solid var(--sc-hairline); cursor: pointer;
+  .facade { position: relative; height: min(92vh, 62rem); aspect-ratio: 600 / 1034; border-radius: var(--sc-r-md); overflow: hidden; box-shadow: var(--sc-e3);
+            transform: scale(calc(0.94 + 0.06 * clamp(0, var(--sc-p, 0) * 4, 1))); }
+  .facade img { width: 100%; height: 100%; display: block; filter: saturate(0.92) contrast(1.04); }
+  .facade svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .facade polygon { fill: var(--sc-accent); fill-opacity: 0; stroke: var(--sc-accent); stroke-opacity: 0; stroke-width: 1.4; cursor: pointer;
+                    transition: fill-opacity 160ms var(--sc-ease-out), stroke-opacity 160ms var(--sc-ease-out); }
+  .facade polygon.is-hover { fill-opacity: 0.28; stroke-opacity: 0.9; }
+  .facade polygon.is-on { fill-opacity: 0.5; stroke-opacity: 1; }
+  .facade .tag { position: absolute; right: var(--sc-3); padding: 0.3rem 0.55rem; border-radius: var(--sc-r-sm); background: var(--sc-accent); color: var(--sc-accent-ink);
+                 font: 600 var(--sc-t-xs)/1 var(--sc-font-text); transform: translateY(-50%); transition: top 220ms var(--sc-ease-out); pointer-events: none; }
+  .side { display: grid; gap: var(--sc-5); justify-items: start; }
+  .floors { display: grid; grid-template-columns: repeat(7, auto); gap: 4px; }
+  .floors button { font: 500 var(--sc-t-xs)/1 var(--sc-font-text); font-variant-numeric: tabular-nums; min-width: 2.5rem; height: 2rem; padding: 0 var(--sc-2); border-radius: var(--sc-r-sm);
+                   background: var(--sc-surface); color: var(--sc-ink-soft); border: 1px solid var(--sc-hairline); cursor: pointer;
                    transition: background-color 140ms var(--sc-ease-out), color 140ms var(--sc-ease-out), transform 120ms var(--sc-ease-out); }
-  .floors button:hover { color: var(--sc-ink); border-color: var(--sc-hairline-strong); }
+  .floors button:hover, .floors button.is-hover { color: var(--sc-ink); border-color: var(--sc-accent); }
   .floors button:active { transform: scale(0.95); }
   .floors button[aria-pressed="true"] { background: var(--sc-accent); color: var(--sc-accent-ink); border-color: transparent; }
-  .floors button.is-hover { color: var(--sc-ink); border-color: var(--sc-accent); }
-  .card { position: absolute; left: var(--sc-gutter); bottom: clamp(5.5rem, 11vh, 7rem); z-index: var(--sc-z-copy); width: min(24rem, calc(100vw - 2 * var(--sc-gutter)));
-          padding: var(--sc-6); border-radius: var(--sc-r-md); background: color-mix(in srgb, var(--sc-surface) 90%, transparent);
-          border: 1px solid var(--sc-hairline); box-shadow: var(--sc-e3); }
-  .card h3 { font: 400 var(--sc-t-2xl)/1 var(--sc-font-display); letter-spacing: -0.02em; }
+  .card { width: min(24rem, 100%); padding: var(--sc-5); border-radius: var(--sc-r-md); background: var(--sc-surface); border: 1px solid var(--sc-hairline); box-shadow: var(--sc-e2); }
+  .card h3 { font: 400 var(--sc-t-2xl)/1 var(--sc-font-display); letter-spacing: -0.02em; margin: 0; }
+  .view { margin: var(--sc-4) 0 0; border-radius: var(--sc-r-sm); overflow: hidden; aspect-ratio: 16 / 9; }
+  .view img { width: 100%; height: 100%; object-fit: cover; display: block; transform-origin: 50% 70%; transition: transform 500ms var(--sc-ease-out), object-position 500ms var(--sc-ease-out); }
   .card dl { margin-top: var(--sc-4); display: grid; grid-template-columns: auto 1fr; gap: var(--sc-2) var(--sc-5); font-size: var(--sc-t-sm); }
   .card dt { color: var(--sc-ink-soft); }
-  .card dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .card dd { margin: 0; }
   .card .btn { margin-top: var(--sc-5); }
   .card small { display: block; margin-top: var(--sc-3); color: var(--sc-ink-soft); font-size: var(--sc-t-xs); }
 
-  /* act 5 */
+  /* 5 · made of */
   .made { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--sc-9); align-items: center; }
-  .made img { width: 100%; height: auto; border-radius: var(--sc-r-md); filter: var(--cw-photo); box-shadow: var(--sc-e3); }
+  .made img { width: 100%; height: auto; border-radius: var(--sc-r-md); box-shadow: var(--sc-e3); }
   .spec { margin-top: var(--sc-6); border-top: 1px solid var(--sc-hairline); }
   .spec div { display: grid; grid-template-columns: 9rem 1fr; gap: var(--sc-4); padding: var(--sc-3) 0; border-bottom: 1px solid var(--sc-hairline); font-size: var(--sc-t-sm); }
   .spec dt { color: var(--sc-ink-soft); }
   .spec dd { margin: 0; }
 
-  /* act 6 close */
-  .close { display: grid; place-items: center; background: var(--cw-ground-2); }
+  /* 6 · close */
+  .close { display: grid; place-items: center; background: #0b121c; }
   .close__inner { width: min(46rem, calc(100vw - 2 * var(--sc-gutter))); }
   .close h2 { margin-bottom: var(--sc-6); }
-  .chosen { display: inline-flex; gap: var(--sc-2); align-items: center; padding: 0.5rem 0.8rem; border-radius: var(--sc-r-sm); border: 1px solid var(--sc-accent); color: var(--sc-ink); font-size: var(--sc-t-sm); font-variant-numeric: tabular-nums; }
+  .chosen { display: inline-flex; gap: var(--sc-2); align-items: center; padding: 0.55rem 0.85rem; border-radius: var(--sc-r-sm); border: 1px solid var(--sc-accent); font-size: var(--sc-t-sm); }
   form { margin-top: var(--sc-6); display: grid; grid-template-columns: 1fr 1fr; gap: var(--sc-4); }
   form label { display: grid; gap: var(--sc-2); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
   form input, form select { font: 400 var(--sc-t-base)/1.2 var(--sc-font-text); color: var(--sc-ink); background: var(--sc-surface); border: 1px solid var(--sc-hairline-strong);
-                            border-radius: var(--sc-r-sm); padding: 0.8rem 0.9rem; }
+                            border-radius: var(--sc-r-sm); padding: 0.8rem 0.9rem; color-scheme: dark; }
   form input:focus-visible, form select:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
   form .full { grid-column: 1 / -1; }
-  .status { grid-column: 1 / -1; font-size: var(--sc-t-sm); color: var(--sc-ink); min-height: 1.4em; }
+  .status { grid-column: 1 / -1; font-size: var(--sc-t-sm); min-height: 1.4em; }
   .foot { position: absolute; left: var(--sc-gutter); right: var(--sc-gutter); bottom: var(--sc-4); display: flex; justify-content: space-between; gap: var(--sc-4);
-          font-size: var(--sc-t-xs); color: var(--sc-ink-soft); flex-wrap: wrap; padding-left: 25rem; }
+          font-size: var(--sc-t-xs); color: var(--sc-ink-soft); flex-wrap: wrap; }
   .foot a { color: var(--sc-ink-soft); }
 
   @media (max-width: 860px) {
-    .hero-shade { background: linear-gradient(to top, color-mix(in srgb, var(--sc-canvas) 94%, transparent) 0%, color-mix(in srgb, var(--sc-canvas) 70%, transparent) 42%, transparent 64%); }
-    .hero-copy, .hero-two { bottom: 3rem; right: var(--sc-gutter); }
-    .peak-scrim { background: linear-gradient(to bottom, color-mix(in srgb, var(--sc-canvas) 92%, transparent) 0%, transparent 34%); }
-    .peak-copy { top: 10rem; }
-    .peak-copy .sc-display--md { font-size: var(--sc-t-xl); }
-    .peak-copy .sc-body { font-size: var(--sc-t-sm); margin-top: var(--sc-2); }
-    .card { display: flex; align-items: center; justify-content: space-between; gap: var(--sc-4); bottom: 6.4rem; padding: var(--sc-3) var(--sc-4); }
-    .card h3 { font-size: var(--sc-t-xl); }
-    .card .btn { margin-top: 0; }
-    .card small { display: none; }
-    .close { place-items: start center; padding-top: 7.6rem; }
-    .close h2 { font-size: var(--sc-t-2xl); margin-bottom: var(--sc-4); }
-    form { margin-top: var(--sc-4); gap: var(--sc-3); }
+    .hero .plane { background-position: 38% 56%; }
+    .hero-shade { background: linear-gradient(0deg, rgba(6, 11, 19, 0.9) 0%, rgba(6, 11, 19, 0.75) 34%, transparent 52%); }
     .hero-copy .hero-h1 { font-size: var(--sc-t-2xl); }
-    .hero-two { display: none; }
+    .hero-copy, .hero-two { bottom: 2rem; right: var(--sc-gutter); }
     .place, .made { grid-template-columns: 1fr; gap: var(--sc-7); }
-    .floors { top: auto; bottom: 1rem; right: 50%; transform: translateX(50%); flex-direction: row; flex-wrap: wrap-reverse; justify-content: center; width: calc(100vw - 2rem); }
-    .floors button { width: 2.2rem; height: 2.2rem; }
-  .peak-copy { top: 12vh; right: var(--sc-gutter); }
-    .card { bottom: 7.4rem; right: auto; left: var(--sc-gutter); padding: var(--sc-5); }
-    .card dl { display: none; }
-    form { grid-template-columns: 1fr; }
-    .dial { left: 50%; transform: translateX(-50%); bottom: auto; top: 4.2rem; }
-    .foot { padding-left: 0; position: static; margin-top: var(--sc-7); }
+    .peak { grid-template-columns: 1fr; grid-template-rows: auto 1fr auto; gap: var(--sc-3); padding: 4.6rem var(--sc-gutter) var(--sc-4); align-items: start; justify-items: center; }
+    .peak-copy { justify-self: start; }
+    .peak-copy .sc-display--md { font-size: var(--sc-t-xl); }
+    .peak-copy .sc-body { display: none; }
+    .facade { height: 44vh; }
+    .side { justify-items: stretch; width: 100%; gap: var(--sc-3); }
+    .floors { grid-template-columns: repeat(7, 1fr); }
+    .floors button { height: 2.4rem; min-width: 0; }
+    .card { width: 100%; padding: var(--sc-4); display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--sc-3); }
+    .card h3 { font-size: var(--sc-t-xl); }
+    .card .view, .card dl, .card small { display: none; }
+    .card .btn { margin-top: 0; }
+    .close { place-items: start center; padding-top: 6rem; }
+    .close h2 { font-size: var(--sc-t-2xl); margin-bottom: var(--sc-4); }
+    form { grid-template-columns: 1fr; gap: var(--sc-3); margin-top: var(--sc-4); }
+    .foot { position: static; margin-top: var(--sc-6); }
   }
 </style>
 </head>
@@ -170,52 +166,46 @@
   <a class="btn" href="#viewing">Book a viewing</a>
 </header>
 
-<div class="dial" role="group" aria-label="Time of day for the whole page">
-  <label for="sun">Light</label>
-  <input id="sun" type="range" min="0" max="100" value="75" step="1">
-  <output id="sun-out" for="sun">18:30 · dusk</output>
-</div>
-
 <main id="top">
 
-  <!-- 1 · ARRIVAL: pinned WebGL, camera climbs the facade -->
-  <section id="arrive" data-sc-act="pin" data-sc-span="2.6">
-    <div data-sc-stage class="stage-3d" data-gl="hero">
-      <picture><source media="(max-width: 860px)" srcset="assets/poster-hero-m.webp"><img class="poster" src="assets/poster-hero.webp" alt="The Calder Wharf tower standing over the harbour at dusk"></picture>
-      <canvas class="gl" aria-hidden="true"></canvas>
+  <!-- 1 · ARRIVAL: the waterfront at blue hour, two planes split at the waterline -->
+  <section id="arrive" data-sc-act="pin" data-sc-span="2.2">
+    <div data-sc-stage class="hero">
+      <div class="plane plane--sky" role="img" aria-label="The Jersey City skyline at blue hour across the Hudson"></div>
+      <div class="plane plane--water" aria-hidden="true"></div>
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="hero-copy" data-sc-cue="0 0.5 0">
-        <h1 class="sc-display sc-display--lg hero-h1" data-sc-kinetic="lines">Thirty-eight homes above the water.</h1>
-        <p class="sc-body">A nineteen-floor tower on the old Calder fish wharf. Every home faces the harbour.</p>
+        <h1 class="sc-display sc-display--lg hero-h1" data-sc-kinetic="lines">Thirty floors above the Hudson.</h1>
+        <p class="sc-body">A new tower on the Jersey City waterfront. Manhattan on one side, open water on the other.</p>
         <a class="btn" href="#viewing">Book a viewing</a>
       </div>
       <div class="hero-two" data-sc-cue="0.5 1">
-        <p class="sc-lede">Each floor turns two degrees, so every balcony sees past the one below it.</p>
+        <p class="sc-lede">The old piers are still there. You'll watch the ferries pass them every morning.</p>
       </div>
     </div>
   </section>
 
-  <!-- 2 · PLACE: flow + reveal -->
+  <!-- 2 · PLACE -->
   <section class="sc-section" data-sc-act="flow">
     <div class="sc-wrap place">
       <div class="sc-stack" data-sc-in data-sc-stagger="60">
-        <h2 class="sc-display sc-display--lg">The harbour is the front garden.</h2>
-        <p class="sc-body">Calder Wharf sits where the ferries turn. The promenade runs under the lobby, the market is a short walk west, and the water does the rest.</p>
-        <p class="sc-body">Morning light comes off the water. In the evening the city lights up across it.</p>
+        <h2 class="sc-display sc-display--lg">The river is the front garden.</h2>
+        <p class="sc-body">Calder Wharf sits on the Hudson walkway, a few minutes from the PATH train and the ferry to Manhattan.</p>
+        <p class="sc-body">Morning light comes up off the water. In the evening the whole waterfront lights up around you.</p>
         <dl class="facts">
-          <dt>Homes</dt><dd>38, two on every floor</dd>
-          <dt>Floors</dt><dd>19 above a glass lobby</dd>
-          <dt>Aspect</dt><dd>Every home faces the water</dd>
+          <dt>Floors</dt><dd>30, above a glass lobby</dd>
+          <dt>Homes</dt><dd>Studios to three-bedroom</dd>
+          <dt>Aspect</dt><dd>River or skyline from every home</dd>
         </dl>
       </div>
       <figure data-sc-reveal="left" data-sc-reveal-at="0.12 0.55">
-        <img src="assets/place.webp" width="1800" height="1200" alt="A city waterfront at dusk, towers reflected in calm water" loading="lazy">
-        <figcaption>The waterfront at dusk. Stand-in photograph for this concept.</figcaption>
+        <img src="assets/place.webp" width="1800" height="1200" alt="The Jersey City waterfront towers at dusk under a pink sky, seen across the river" loading="lazy">
+        <figcaption>The Jersey City waterfront at dusk. Stand-in photograph for this concept.</figcaption>
       </figure>
     </div>
   </section>
 
-  <!-- 3 · HOMES: pan rail -->
+  <!-- 3 · HOMES -->
   <section id="homes" data-sc-act="pan" data-sc-span="4.2">
     <div data-sc-stage>
       <div class="rail" data-sc-pan="0.04">
@@ -225,46 +215,51 @@
         </div>
         <article class="home" style="--i:0.6">
           <div class="home__img" data-sc-tilt="6"><img src="assets/res-studio.webp" width="1200" height="800" alt="A bright loft bedroom with a white desk under tall windows" loading="lazy"></div>
-          <h3>Studio</h3><p>One open room, a sleeping alcove and a full-height window. Floors 1 to 6.</p>
+          <h3>Studio</h3><p>One open room, a sleeping alcove and a full-height window.</p>
         </article>
         <article class="home" style="--i:1.6">
           <div class="home__img" data-sc-tilt="6"><img src="assets/res-one.webp" width="1200" height="800" alt="A living room with a blue sofa, herringbone floor and white cabinets" loading="lazy"></div>
-          <h3>One bed</h3><p>A corner living room with two aspects and a deep balcony. Floors 7 to 14.</p>
+          <h3>One bed</h3><p>A corner living room with two aspects and a deep balcony.</p>
         </article>
         <article class="home" style="--i:2.6">
           <div class="home__img" data-sc-tilt="6"><img src="assets/res-two.webp" width="1200" height="800" alt="A long living room with tall windows, wood floors and a rug" loading="lazy"></div>
-          <h3>Two bed</h3><p>Living room through the middle, bedrooms at each end, harbour from both. Floors 15 to 19.</p>
+          <h3>Two bed</h3><p>Living room through the middle, bedrooms at each end, river from both.</p>
         </article>
-        <p class="rail__note sc-body">Floor plans for each home are on the next screen. Pick a floor and they come with you to the viewing.</p>
+        <p class="rail__note sc-body">The upper floors are next. Pick one and it comes with you to the viewing.</p>
       </div>
     </div>
   </section>
 
-  <!-- 4 · YOUR FLOOR (peak): pinned WebGL, the tower splits -->
-  <section id="floors" data-sc-act="pin" data-sc-span="5.4">
-    <div data-sc-stage class="stage-3d" data-gl="peak">
-      <picture><source media="(max-width: 860px)" srcset="assets/poster-peak-m.webp"><img class="poster" src="assets/poster-peak.webp" alt="The tower drawn apart into separate floors"></picture>
-      <canvas class="gl" aria-label="The tower split into floors. Use the floor buttons to choose one."></canvas>
-      <div class="peak-scrim" aria-hidden="true"></div>
+  <!-- 4 · YOUR FLOOR (peak): light up a real floor on the real facade -->
+  <section id="floors" data-sc-act="pin" data-sc-span="3.4">
+    <div data-sc-stage class="peak">
       <div class="peak-copy" data-sc-cue="0 1 0 0">
-        <h2 class="sc-display sc-display--md">Pull it apart. Pick your floor.</h2>
-        <p class="sc-body">Point at a floor to light it up. Click it, or use the numbers, to keep it.</p>
+        <h2 class="sc-display sc-display--md">Pick your floor. See your view.</h2>
+        <p class="sc-body">Point at the building to light up a floor. Click it, or use the numbers, and the view from that height comes up beside it.</p>
       </div>
-      <div class="floors" role="group" aria-label="Choose a floor"></div>
-      <div class="card" aria-live="polite">
-        <h3 id="card-title">Floor 12</h3>
-        <dl>
-          <dt>Homes</dt><dd id="card-homes">Two one-beds</dd>
-          <dt>Faces</dt><dd id="card-face">South-west, over the ferry lanes</dd>
-          <dt>Height</dt><dd id="card-height">38 m above the water</dd>
-        </dl>
-        <a class="btn" href="#viewing">Book a viewing</a>
-        <small>Concept site. Homes, floors and heights are illustrative.</small>
+      <div class="facade">
+        <img src="assets/tower.webp" width="1200" height="2068" alt="A pale stone and glass tower against a clear blue sky" loading="lazy">
+        <svg viewBox="0 300 600 1034" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <span class="tag" id="tag">Floor 24</span>
+      </div>
+      <div class="side">
+        <div class="floors" role="group" aria-label="Choose a floor"></div>
+        <div class="card" aria-live="polite">
+          <h3 id="card-title">Floor 24</h3>
+          <figure class="view"><img id="view-img" src="assets/view.webp" width="1800" height="1200" alt="Lower Manhattan across the river at dawn" loading="lazy"></figure>
+          <dl>
+            <dt>Homes</dt><dd id="card-homes">One-beds and two-beds</dd>
+            <dt>View</dt><dd id="card-face">East, straight across to Manhattan</dd>
+            <dt>Height</dt><dd id="card-height">82 m above the river</dd>
+          </dl>
+          <a class="btn" href="#viewing">Book a viewing</a>
+          <small>Concept site. The view is illustrative, the building a stand-in photograph.</small>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 5 · MADE OF: flow -->
+  <!-- 5 · MADE OF -->
   <section class="sc-section" data-sc-act="flow">
     <div class="sc-wrap made">
       <figure data-sc-reveal="up" data-sc-reveal-at="0.1 0.5" style="margin:0">
@@ -273,22 +268,22 @@
       <div class="sc-stack" data-sc-in data-sc-stagger="60">
         <h2 class="sc-display sc-display--md">Built to be lived in for a long time.</h2>
         <dl class="spec">
-          <div><dt>Ceilings</dt><dd>3.1 m in every living room</dd></div>
+          <div><dt>Ceilings</dt><dd>10 ft in every living room</dd></div>
           <div><dt>Glazing</dt><dd>Triple-glazed, floor to ceiling</dd></div>
-          <div><dt>Floors</dt><dd>Oiled oak, underfloor heating</dd></div>
+          <div><dt>Floors</dt><dd>Oiled oak, radiant heating</dd></div>
           <div><dt>Kitchens</dt><dd>Stone worktops, full-height storage</dd></div>
-          <div><dt>Outside</dt><dd>A balcony or terrace for every home</dd></div>
+          <div><dt>Building</dt><dd>Doorman, gym, roof terrace over the river</dd></div>
         </dl>
       </div>
     </div>
   </section>
 
-  <!-- 6 · VIEWING: pinned close, the selection carries in -->
+  <!-- 6 · VIEWING -->
   <section id="viewing" data-sc-act="pin" data-sc-span="1.3">
     <div data-sc-stage class="close">
       <div class="close__inner" data-sc-cue="0 1 0 0">
         <h2 class="sc-display sc-display--lg">Come and stand on your floor.</h2>
-        <p class="chosen" id="chosen">Floor 12 · 18:30 light</p>
+        <p class="chosen" id="chosen">Floor 24 · East view</p>
         <form id="enquiry" method="post" action="#" novalidate>
           <label>Name<input name="name" autocomplete="name" required></label>
           <label>Email<input name="email" type="email" autocomplete="email" required></label>
@@ -296,7 +291,7 @@
           <label>Time of visit
             <select name="slot"><option>Morning</option><option>Midday</option><option selected>Evening</option></select>
           </label>
-          <input type="hidden" name="floor" id="floor-field" value="12">
+          <input type="hidden" name="floor" id="floor-field" value="24">
           <div class="full"><button class="btn" type="submit">Book a viewing</button></div>
           <p class="status" id="status" role="status"></p>
         </form>
@@ -312,6 +307,6 @@
 
 <script src="scrollcraft.js"></script>
 <script>ScrollCraft.mount(document.body);</script>
-<script type="module" src="tower.js"></script>
+<script src="calder.js"></script>
 </body>
 </html>

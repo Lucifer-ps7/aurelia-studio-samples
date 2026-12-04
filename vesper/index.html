@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vesper · A dinner room, Thursday to Sunday</title>
+<meta name="description" content="Vesper is a candle-lit dinner room. Six courses, one sitting a night. Reserve a table and watch it set itself.">
+<meta name="theme-color" content="#0f1a15">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230f1a15'/><path d='M16 7c3 4 3 7 0 9-3-2-3-5 0-9z' fill='%23e3a24a'/><rect x='14' y='17' width='4' height='9' fill='%23efe8da'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..500;1,9..144,300..400&family=Geist:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+  :root {
+    --sc-canvas:     #0f1a15;
+    --sc-surface:    #17241d;
+    --sc-ink:        #efe8da;
+    --sc-ink-soft:   #b8b09f;
+    --sc-accent:     #e3a24a;
+    --sc-accent-ink: #1a1206;
+    --sc-font-display: "Fraunces", Georgia, serif;
+    --sc-font-text:    "Geist", system-ui, sans-serif;
+    --idx-w: 12.5rem;
+  }
+  body { background: var(--sc-canvas); color: var(--sc-ink); }
+  .sc-display { font-weight: 330; font-variation-settings: "opsz" 120; letter-spacing: -0.02em; }
+  main { padding-left: var(--idx-w); }
+
+  /* the index of objects: the nav, and it jumps */
+  .index { position: fixed; left: 0; top: 0; bottom: 0; width: var(--idx-w); z-index: var(--sc-z-chrome); padding: var(--sc-6) var(--sc-5);
+           display: flex; flex-direction: column; gap: var(--sc-6); border-right: 1px solid var(--sc-hairline); background: var(--sc-canvas); }
+  .wordmark { font: 400 1.9rem/1 var(--sc-font-display); font-style: italic; color: var(--sc-ink); text-decoration: none; letter-spacing: -0.01em; }
+  .wordmark small { display: block; font: 400 var(--sc-t-xs)/1.4 var(--sc-font-text); font-style: normal; color: var(--sc-ink-soft); margin-top: var(--sc-2); }
+  .index ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; counter-reset: o; }
+  .index li a { display: grid; grid-template-columns: 1.6rem 1fr; padding: 0.42rem 0.5rem; border-radius: var(--sc-r-sm); color: var(--sc-ink-soft);
+                text-decoration: none; font-size: var(--sc-t-sm); transition: color 140ms var(--sc-ease-out), background-color 140ms var(--sc-ease-out); }
+  .index li a::before { counter-increment: o; content: counter(o, decimal-leading-zero); font-variant-numeric: tabular-nums; font-size: var(--sc-t-xs); opacity: 0.7; padding-top: 2px; }
+  .index li a:hover { color: var(--sc-ink); background: var(--sc-surface); }
+  .index li a[aria-current="true"] { color: var(--sc-accent); }
+  .index .reserve-link { margin-top: auto; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; font: 500 var(--sc-t-sm)/1 var(--sc-font-text); padding: 0.85rem 1.15rem; border-radius: var(--sc-r-sm);
+         background: var(--sc-accent); color: var(--sc-accent-ink); text-decoration: none; border: 0; cursor: pointer; white-space: nowrap;
+         transition: transform 120ms var(--sc-ease-out), background-color 160ms var(--sc-ease-out); }
+  .btn:hover { background: #f0b562; }
+  .btn:active { transform: scale(0.97); }
+
+  /* the label schema: every object, same four lines */
+  .label { display: grid; gap: var(--sc-2); }
+  .label h1, .label h2, .label h3 { font: 330 var(--sc-t-2xl)/1.02 var(--sc-font-display); font-variation-settings: "opsz" 96; letter-spacing: -0.02em; margin: 0 0 var(--sc-2); }
+  .label dl { margin: 0; display: grid; grid-template-columns: 5.2rem 1fr; gap: var(--sc-1) var(--sc-4); font-size: var(--sc-t-sm); }
+  .label dt { color: var(--sc-ink-soft); }
+  .label dd { margin: 0; }
+
+  /* 1 · the table */
+  .gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .gl-ok .poster { display: none; }
+  .hero-label { position: absolute; left: var(--sc-gutter); bottom: clamp(2.5rem, 8vh, 5rem); z-index: var(--sc-z-copy); width: min(26rem, calc(100% - 2 * var(--sc-gutter)));
+                padding: var(--sc-6); background: color-mix(in srgb, var(--sc-canvas) 78%, transparent); border: 1px solid var(--sc-hairline); border-radius: var(--sc-r-md); box-shadow: var(--sc-e2); }
+  .hero-label h1 { font-size: var(--sc-t-3xl); }
+  .hero-label h1 em { font-style: italic; }
+  .hero-label .btn { margin-top: var(--sc-5); justify-self: start; }
+
+  /* 2 · the courses: the spine of the page */
+  .rail { display: flex; gap: clamp(2rem, 4vw, 4.5rem); align-items: center; height: 100%; padding: 0 var(--sc-gutter); width: max-content; }
+  .rail__lead { width: clamp(16rem, 24vw, 22rem); flex: none; }
+  .rail__lead h2 { font: 330 var(--sc-t-3xl)/1 var(--sc-font-display); letter-spacing: -0.02em; }
+  .rail__lead p { margin-top: var(--sc-4); color: var(--sc-ink-soft); }
+  .dish { flex: none; width: clamp(17rem, 26vw, 24rem); display: grid; gap: var(--sc-5); }
+  .dish--main { width: clamp(21rem, 38vw, 36rem); }
+  .dish figure { margin: 0; border-radius: var(--sc-r-md); overflow: hidden; aspect-ratio: 4 / 5; box-shadow: var(--sc-e3); }
+  .dish--main figure { aspect-ratio: 5 / 4; }
+  .dish img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .dish .label h3 { font-size: var(--sc-t-xl); }
+  .dish--main .label h3 { font-size: var(--sc-t-2xl); }
+  .rail__note { width: clamp(14rem, 20vw, 18rem); flex: none; color: var(--sc-ink-soft); font-size: var(--sc-t-sm); }
+  @media (prefers-reduced-motion: no-preference) {
+    .dish { opacity: calc(0.55 + 0.45 * clamp(0, var(--sc-p, 0) * 7.5 - var(--i), 1)); }
+  }
+
+  /* 3 · the room */
+  .room { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: var(--sc-8); align-items: end; }
+  .room figure { margin: 0; }
+  .cap { margin-top: var(--sc-3); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); }
+  .room img { width: 100%; height: auto; border-radius: var(--sc-r-md); box-shadow: var(--sc-e3); }
+
+  /* 4 · reserve: an inquiry plate typeset like a label */
+  .reserve { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+  .reserve__scene { position: relative; }
+  .reserve__plate { align-self: center; padding: var(--sc-7) var(--sc-gutter) var(--sc-7) var(--sc-7); }
+  .reserve__plate h2 { font-size: var(--sc-t-2xl); }
+  .summary { font: 330 var(--sc-t-lg)/1.3 var(--sc-font-display); font-style: italic; color: var(--sc-accent); margin: var(--sc-2) 0 var(--sc-5); min-height: 1.3em; }
+  form { display: grid; gap: var(--sc-4); }
+  .row { display: grid; grid-template-columns: 5.2rem 1fr; gap: var(--sc-4); align-items: center; font-size: var(--sc-t-sm); }
+  .row > span, .row > label:first-child { color: var(--sc-ink-soft); }
+  .stepper { display: inline-flex; align-items: center; gap: var(--sc-3); }
+  .stepper button { width: 2.5rem; height: 2.5rem; border-radius: var(--sc-r-sm); border: 1px solid var(--sc-hairline-strong); background: var(--sc-surface); color: var(--sc-ink);
+                    font: 500 var(--sc-t-lg)/1 var(--sc-font-text); cursor: pointer; transition: transform 120ms var(--sc-ease-out), border-color 140ms var(--sc-ease-out); }
+  .stepper button:hover { border-color: var(--sc-accent); }
+  .stepper button:active { transform: scale(0.95); }
+  .stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
+  .stepper output { font: 400 var(--sc-t-xl)/1 var(--sc-font-display); min-width: 1.4em; text-align: center; font-variant-numeric: tabular-nums; }
+  .times { display: flex; gap: var(--sc-2); flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
+  .times label { position: relative; }
+  .times input { position: absolute; opacity: 0; inset: 0; }
+  .times span { display: inline-block; padding: 0.6rem 0.8rem; border-radius: var(--sc-r-sm); border: 1px solid var(--sc-hairline-strong); font-variant-numeric: tabular-nums; cursor: pointer;
+                transition: background-color 140ms var(--sc-ease-out), color 140ms var(--sc-ease-out); }
+  .times input:checked + span { background: var(--sc-accent); color: var(--sc-accent-ink); border-color: transparent; }
+  .times input:focus-visible + span { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+  .row input[type="text"], .row input[type="email"], .row input[type="date"] {
+    font: 400 var(--sc-t-base)/1.2 var(--sc-font-text); color: var(--sc-ink); background: var(--sc-surface); border: 1px solid var(--sc-hairline-strong);
+    border-radius: var(--sc-r-sm); padding: 0.7rem 0.8rem; width: 100%; color-scheme: dark; }
+  .row input:focus-visible { outline: 2px solid var(--sc-accent); outline-offset: 2px; }
+  .status { font-size: var(--sc-t-sm); min-height: 1.4em; }
+  .foot { margin-top: var(--sc-6); font-size: var(--sc-t-xs); color: var(--sc-ink-soft); display: flex; gap: var(--sc-4); flex-wrap: wrap; }
+  .foot a { color: var(--sc-ink-soft); }
+
+  @media (max-width: 960px) {
+    :root { --idx-w: 0rem; }
+    .index { inset: 0 0 auto 0; width: auto; height: auto; flex-direction: row; align-items: center; gap: var(--sc-4); padding: var(--sc-3) var(--sc-4);
+             border-right: 0; border-bottom: 1px solid var(--sc-hairline); overflow-x: auto; scrollbar-width: none; }
+    .wordmark { font-size: 1.4rem; flex: none; }
+    .wordmark small { display: none; }
+    .index ol { display: flex; gap: 0; }
+    .index li a { grid-template-columns: 1fr; white-space: nowrap; }
+    .index li a::before { display: none; }
+    .index .reserve-link { display: none; }
+    .hero-label { bottom: 1.5rem; padding: var(--sc-5); }
+    .hero-label h1 { font-size: var(--sc-t-2xl); }
+    .room { grid-template-columns: 1fr; }
+    .reserve { grid-template-columns: 1fr; grid-template-rows: 38vh auto; }
+    .reserve__plate { padding: var(--sc-5) var(--sc-gutter); }
+    .dish figure { aspect-ratio: 4 / 3; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="index" aria-label="The collection">
+  <a class="wordmark" href="#table">Vesper<small>A dinner room</small></a>
+  <ol>
+    <li><a href="#table" data-k="table">The table</a></li>
+    <li><a href="#oyster" data-k="oyster">Oyster</a></li>
+    <li><a href="#sardine" data-k="sardine">Sardine</a></li>
+    <li><a href="#tagliatelle" data-k="tagliatelle">Tagliatelle</a></li>
+    <li><a href="#beef" data-k="beef">Beef</a></li>
+    <li><a href="#panna" data-k="panna">Panna cotta</a></li>
+    <li><a href="#wine" data-k="wine">Wine</a></li>
+    <li><a href="#room" data-k="room">The room</a></li>
+    <li><a href="#reserve" data-k="reserve">Your table</a></li>
+  </ol>
+  <a class="btn reserve-link" href="#reserve">Reserve a table</a>
+</nav>
+
+<main>
+
+  <!-- 1 · object one: the table, already labelled -->
+  <section id="table" data-sc-act="pin" data-sc-span="1.7" data-sc-drift="#0f1a15">
+    <div data-sc-stage data-gl="hero">
+      <picture><source media="(max-width: 860px)" srcset="assets/poster-hero-m.webp"><img class="poster" src="assets/poster-hero.webp" alt="A walnut table laid for two by candlelight"></picture>
+      <canvas class="gl" aria-hidden="true"></canvas>
+      <div class="hero-label label" data-sc-cue="0 1 0 0">
+        <h1><em>Vesper</em>, the table</h1>
+        <dl>
+          <dt>Made of</dt><dd>Walnut, linen, beeswax</dd>
+          <dt>Method</dt><dd>Laid by hand before every sitting</dd>
+          <dt>When</dt><dd>Thursday to Sunday, from 18:00</dd>
+        </dl>
+        <a class="btn" href="#reserve">Reserve a table</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 · the courses: lateral pass, the peak -->
+  <section id="courses" data-sc-act="pan" data-sc-span="7.2" data-sc-drift="#121e18">
+    <div data-sc-stage>
+      <div class="rail" data-sc-pan="0.04">
+        <div class="rail__lead">
+          <h2>Six courses, one sitting.</h2>
+          <p>The December card. Each plate is labelled the same way: what it is, how it's made, when it arrives.</p>
+        </div>
+        <article class="dish" id="oyster" style="--i:0.4">
+          <figure data-sc-tilt="6"><img src="assets/c1-oyster.webp" width="1200" height="900" alt="Oysters on ice with lemon and a small bowl of shallot vinegar" loading="lazy"></figure>
+          <div class="label"><h3>Oyster</h3><dl><dt>Made of</dt><dd>Rock oyster, shallot, red wine vinegar</dd><dt>Method</dt><dd>Opened to order, served on ice</dd><dt>When</dt><dd>First, with the bread</dd></dl></div>
+        </article>
+        <article class="dish" id="sardine" style="--i:1.4">
+          <figure data-sc-tilt="6"><img src="assets/c2-sardine.webp" width="1200" height="1800" alt="Crisp fried fish on cress with lemon and a mustard dressing" loading="lazy"></figure>
+          <div class="label"><h3>Sardine</h3><dl><dt>Made of</dt><dd>Sardine, watercress, lemon, mustard</dd><dt>Method</dt><dd>Crumbed and fried in beef fat</dd><dt>When</dt><dd>Second, still crackling</dd></dl></div>
+        </article>
+        <article class="dish" id="tagliatelle" style="--i:2.4">
+          <figure data-sc-tilt="6"><img src="assets/c3-pasta.webp" width="1200" height="877" alt="Ribbons of pasta with mushrooms, sage and grated cheese" loading="lazy"></figure>
+          <div class="label"><h3>Tagliatelle</h3><dl><dt>Made of</dt><dd>Egg pasta, wild mushroom, sage</dd><dt>Method</dt><dd>Rolled that afternoon, finished in butter</dd><dt>When</dt><dd>Third, a small bowl</dd></dl></div>
+        </article>
+        <article class="dish dish--main" id="beef" style="--i:3.4">
+          <figure data-sc-tilt="5"><img src="assets/c4-beef.webp" width="1200" height="900" alt="A hand holding a white plate of beef with rosemary, tomato and a soft egg" loading="lazy"></figure>
+          <div class="label"><h3>Beef, over embers</h3><dl><dt>Made of</dt><dd>Aged sirloin, rosemary, tomato, cured yolk</dd><dt>Method</dt><dd>Cooked over oak embers, rested by the fire</dd><dt>When</dt><dd>Fourth, the main course</dd></dl></div>
+        </article>
+        <article class="dish" id="panna" style="--i:4.4">
+          <figure data-sc-tilt="6"><img src="assets/c5-panna.webp" width="1200" height="800" alt="A pink panna cotta ringed with raspberries and crumble" loading="lazy"></figure>
+          <div class="label"><h3>Panna cotta</h3><dl><dt>Made of</dt><dd>Cream, raspberry, brown butter crumb</dd><dt>Method</dt><dd>Set overnight, turned out at the pass</dd><dt>When</dt><dd>Fifth, before the coffee</dd></dl></div>
+        </article>
+        <article class="dish" id="wine" style="--i:5.4">
+          <figure data-sc-tilt="6"><img src="assets/c6-wine.webp" width="1200" height="800" alt="A row of tulip wine glasses holding pale golden wine" loading="lazy"></figure>
+          <div class="label"><h3>Wine</h3><dl><dt>Made of</dt><dd>Six small glasses, one per course</dd><dt>Method</dt><dd>Poured at the table, never rushed</dd><dt>When</dt><dd>Alongside, if you like</dd></dl></div>
+        </article>
+        <p class="rail__note">The card changes with the season. Tell us about allergies when you book and the kitchen will plan around them.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 · the room -->
+  <section id="room" class="sc-section" data-sc-act="flow" data-sc-drift="#0d1712">
+    <div class="sc-wrap room">
+      <figure data-sc-reveal="left" data-sc-reveal-at="0.1 0.5">
+        <img src="assets/room.webp" width="1800" height="1200" alt="A dining room at dusk, tables silhouetted against tall windows and low sun" loading="lazy">
+        <figcaption class="cap">Stand-in photograph for this concept.</figcaption>
+      </figure>
+      <div class="label" data-sc-in>
+        <h2>The room</h2>
+        <dl>
+          <dt>Made of</dt><dd>Oak, plaster, candlelight</dd>
+          <dt>Method</dt><dd>Twenty-eight seats by tall windows, the kitchen open to the room</dd>
+          <dt>When</dt><dd>Doors at 18:00, last sitting 21:00</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · reserve: the table sets itself -->
+  <section id="reserve" data-sc-act="pin" data-sc-span="1.3" data-sc-drift="#0f1a15">
+    <div data-sc-stage class="reserve">
+      <div class="reserve__scene" data-gl="close">
+        <picture><source media="(max-width: 860px)" srcset="assets/poster-close-m.webp"><img class="poster" src="assets/poster-close.webp" alt="The table seen from above, laid for your party"></picture>
+        <canvas class="gl" aria-hidden="true"></canvas>
+      </div>
+      <div class="reserve__plate label" data-sc-cue="0 1 0 0">
+        <h2>Your table</h2>
+        <p class="summary" id="summary" aria-live="polite">A table for 2 at 19:30</p>
+        <form id="booking" method="post" action="#" novalidate>
+          <div class="row"><span id="guests-l">Guests</span>
+            <div class="stepper" role="group" aria-labelledby="guests-l">
+              <button type="button" id="less" aria-label="One fewer guest">−</button>
+              <output id="guests" aria-live="polite">2</output>
+              <button type="button" id="more" aria-label="One more guest">+</button>
+            </div>
+          </div>
+          <div class="row"><span id="time-l">Sitting</span>
+            <fieldset class="times" aria-labelledby="time-l">
+              <label><input type="radio" name="time" value="18:00"><span>18:00</span></label>
+              <label><input type="radio" name="time" value="19:30" checked><span>19:30</span></label>
+              <label><input type="radio" name="time" value="21:00"><span>21:00</span></label>
+            </fieldset>
+          </div>
+          <div class="row"><label for="date">Date</label><input id="date" name="date" type="date" required></div>
+          <div class="row"><label for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
+          <div class="row"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="email" required></div>
+          <div class="row"><span></span><button class="btn" type="submit" style="justify-self:start">Reserve a table</button></div>
+          <p class="status" id="status" role="status"></p>
+        </form>
+        <p class="foot"><span>Vesper is a fictional restaurant. A sample site by <a href="../">Aurelia Digital Studio</a>.</span><a href="credits.html">Photo credits</a></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script src="scrollcraft.js"></script>
+<script>ScrollCraft.mount(document.body);</script>
+<script type="module" src="table.js"></script>
+</body>
+</html>

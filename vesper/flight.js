@@ -47,8 +47,10 @@
         if (nxt) { nxt.el.style.visibility = 'visible'; nxt.el.style.transform = 'none'; nxt.el.style.webkitMaskImage = nxt.el.style.maskImage = 'none';
                    nxt.el.style.opacity = smooth((u - 0.6) / 0.35); }
       } else {
-        var fly = nxt ? ease(Math.max(0, (u - HOLD) / (1 - HOLD))) : 0;
-        var g = nxt ? 0.06 * smooth(u / HOLD) + 0.94 * fly : 0.5 * smooth(u);   // share of the full zoom
+        var hold = k === 0 ? 0 : HOLD;                 // the first leg dives on the first scroll
+        var x = Math.max(0, (u - hold) / (1 - hold));
+        var fly = nxt ? 0.5 * x + 0.5 * ease(x) : 0;  // half linear: the camera moves from the first pixel of scroll
+        var g = nxt ? (hold ? 0.06 * smooth(u / hold) : 0) + (hold ? 0.94 : 1) * fly : 0.5 * smooth(u);   // share of the full zoom
         var Z = Math.pow(1 / T.w, g);
         var k2 = (1 - 1 / Z) / (1 - T.w);                                         // 0 at start, 1 when the rect fills the screen
         var cx = W / 2 + (T.cx - W / 2) * k2, cy = H / 2 + (T.cy - H / 2) * k2;
